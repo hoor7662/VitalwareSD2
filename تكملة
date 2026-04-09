@@ -1,0 +1,58 @@
+const express = require('express');
+const cors = require('cors');
+const app = express();
+
+app.use(cors());
+app.use(express.json());
+
+// تخزين مؤقت للبيانات
+let vitalsData = {
+  hr: 0,
+  spo2: 0,
+  rr: 0,
+  ecg: 'Normal',
+  timestamp: new Date().toISOString()
+};
+
+// ESP32 يرسل البيانات هنا
+app.post('/api/vitals', (req, res) => {
+  const { hr, spo2, rr, ecg } = req.body;
+  vitalsData = {
+    hr: hr || 0,
+    spo2: spo2 || 0,
+    rr: rr || 0,
+    ecg: ecg || 'Normal',
+    timestamp: new Date().toISOString()
+  };
+  console.log('Received:', vitalsData);
+  res.json({ success: true });
+});
+
+// الداشبورد يقرأ البيانات من هنا
+app.get('/api/vitals', (req, res) => {
+  res.json(vitalsData);
+});
+
+// تأكد إن السيرفر شغال
+app.get('/', (req, res) => {
+  res.json({ status: 'VitalWear Server is running!' });
+});
+
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
+});
+{
+  "name": "vitalwear-server",
+  "version": "1.0.0",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "cors": "^2.8.5"
+  }
+}
+
+
